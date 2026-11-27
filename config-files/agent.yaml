@@ -1,0 +1,35 @@
+orb:
+  config_manager:
+    active: local
+  backends:
+    snmp_discovery:
+      ingest_buffer_size: 512
+    common:
+      diode:
+        target: grpc://localhost:8080/diode
+        client_id: #client_id
+        client_secret: #client_secret
+        agent_name: snmp_agent
+  policies:
+    snmp_discovery:
+      test_switch:
+        config:
+          schedule: "*/2 * * * *"
+          timeout: 120
+          defaults:
+            site: "Test"
+            role: "switch"
+            tags: ["snmp-discovery"]
+            vlan:
+              group: "Test VLANs"
+              description: "SNMP discovered"
+              tags: ["snmp-discovery"]
+          options:
+            create_unknown_vlans: true
+            emit_prefix_vlan: svi-name
+        scope:
+          targets:
+            - host: "10.17.0.2"
+          authentication:
+            protocol_version: "SNMPv2c"
+            community: #"community_name"
